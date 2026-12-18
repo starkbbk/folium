@@ -13,6 +13,7 @@ Validates that:
 import re
 
 import folium
+from folium.utilities import _parse_size
 
 
 def _get_map_css(m: folium.Map) -> str:
@@ -140,3 +141,14 @@ class TestBackwardsCompatibility:
         m_px = folium.Map(location=[0, 0], height=500, width=750)
         assert m_px._height_is_percent is False
         assert m_px._width_is_percent is False
+
+    def test_units_follow_reassigned_dimensions(self):
+        m = folium.Map(width="100%", height=400)
+        m.width = _parse_size(500)
+        m.height = _parse_size("75%")
+
+        css = _get_map_css(m)
+        assert "width: 500.0px;" in css
+        assert "min-width: 500.0px;" in css
+        assert "height: 75.0vh;" in css
+        assert "min-height:" not in css
